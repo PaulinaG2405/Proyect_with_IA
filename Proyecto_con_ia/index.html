@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Gestión de Inventario</title>
+    <!-- Bootstrap CSS para estilos profesionales -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Iconos de Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-light">
+    <!-- Página de Login -->
+    <div id="loginPage" class="container-fluid min-vh-100 d-flex align-items-center justify-content-center">
+        <div class="card shadow-lg" style="width: 100%; max-width: 400px;">
+            <div class="card-body p-5">
+                <h1 class="text-center mb-4">
+                    <i class="fas fa-warehouse text-primary"></i> Inventario
+                </h1>
+                <ul class="nav nav-tabs mb-4" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="loginTab" data-bs-toggle="tab" data-bs-target="#login" type="button" onclick="resetForms()">
+                            <i class="fas fa-sign-in-alt"></i> Ingresar
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="registerTab" data-bs-toggle="tab" data-bs-target="#register" type="button" onclick="resetForms()">
+                            <i class="fas fa-user-plus"></i> Registrarse
+                        </button>
+                    </li>
+                </ul>
+
+                <!-- Panel de Login -->
+                <div class="tab-content">
+                    <div class="tab-pane fade show active" id="login">
+                        <form id="loginForm">
+                            <div class="mb-3">
+                                <label for="loginEmail" class="form-label">Correo Electrónico</label>
+                                <input type="email" class="form-control" id="loginEmail" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="loginPassword" class="form-label">Contraseña</label>
+                                <input type="password" class="form-control" id="loginPassword" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fas fa-sign-in-alt"></i> Ingresar
+                            </button>
+                        </form>
+                        <!-- Mensaje de error -->
+                        <div id="loginError" class="alert alert-danger mt-3 d-none" role="alert"></div>
+                    </div>
+
+                    <!-- Panel de Registro -->
+                    <div class="tab-pane fade" id="register">
+                        <form id="registerForm">
+                            <div class="mb-3">
+                                <label for="registerName" class="form-label">Nombre Completo</label>
+                                <input type="text" class="form-control" id="registerName" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="registerEmail" class="form-label">Correo Electrónico</label>
+                                <input type="email" class="form-control" id="registerEmail" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="registerPassword" class="form-label">Contraseña</label>
+                                <input type="password" class="form-control" id="registerPassword" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="registerRole" class="form-label">Rol</label>
+                                <select class="form-select" id="registerRole" required>
+                                    <option value="">Selecciona un rol</option>
+                                    <option value="admin">Administrador</option>
+                                    <option value="employee">Empleado</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-success w-100">
+                                <i class="fas fa-user-plus"></i> Registrarse
+                            </button>
+                        </form>
+                        <!-- Mensaje de error o éxito -->
+                        <div id="registerError" class="alert alert-danger mt-3 d-none" role="alert"></div>
+                        <div id="registerSuccess" class="alert alert-success mt-3 d-none" role="alert"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Página de Dashboard (se muestra después del login según el rol) -->
+    <div id="dashboard" class="dashboard-container d-none">
+        <!-- Navegación superior -->
+        <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+            <div class="container-fluid">
+                <span class="navbar-brand">
+                    <i class="fas fa-warehouse"></i> Sistema de Inventario
+                </span>
+                <div class="d-flex align-items-center">
+                    <span class="text-light me-3">
+                        <strong id="userNameDisplay"></strong> 
+                        <span id="userRoleDisplay" class="badge bg-info"></span>
+                    </span>
+                    <button id="logoutBtn" class="btn btn-danger btn-sm">
+                        <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <div class="container-fluid">
+            <div class="row mt-4">
+                <!-- Menú lateral -->
+                <div class="col-md-3">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">Menú</h5>
+                            <div class="nav flex-column nav-pills">
+                                <!-- Opciones del Administrador -->
+                                <div id="adminMenu" class="d-none">
+                                    <button class="nav-link active" onclick="showSection('products')">
+                                        <i class="fas fa-box"></i> Productos
+                                    </button>
+                                    <button class="nav-link" onclick="showSection('categories')">
+                                        <i class="fas fa-tags"></i> Categorías
+                                    </button>
+                                    <button class="nav-link" onclick="showSection('movements')">
+                                        <i class="fas fa-exchange-alt"></i> Movimientos
+                                    </button>
+                                    <button class="nav-link" onclick="showSection('statistics')">
+                                        <i class="fas fa-chart-bar"></i> Estadísticas
+                                    </button>
+                                    <button class="nav-link" onclick="showSection('employees')">
+                                        <i class="fas fa-users"></i> Gestión de Empleados
+                                    </button>
+                                </div>
+
+                                <!-- Opciones del Empleado -->
+                                <div id="employeeMenu" class="d-none">
+                                    <button class="nav-link active" onclick="showSection('inventory')">
+                                        <i class="fas fa-box-open"></i> Consultar Inventario
+                                    </button>
+                                    <button class="nav-link" onclick="showSection('entry')">
+                                        <i class="fas fa-arrow-down"></i> Registrar Entrada
+                                    </button>
+                                    <button class="nav-link" onclick="showSection('exit')">
+                                        <i class="fas fa-arrow-up"></i> Registrar Salida
+                                    </button>
+                                    <button class="nav-link" onclick="showSection('myMovements')">
+                                        <i class="fas fa-history"></i> Mi Historial
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contenido principal -->
+                <div class="col-md-9">
+                    <!-- Sección de Productos (Administrador) -->
+                    <div id="productsSection" class="section-content">
+                        <div class="card">
+                            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0"><i class="fas fa-box"></i> Gestión de Productos</h5>
+                                <button class="btn btn-light btn-sm" onclick="openProductModal()">
+                                    <i class="fas fa-plus"></i> Nuevo Producto
+                                </button>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-striped table-hover">
+                                        <thead class="table-dark">
+                                            <tr>
+                                                <th>ID</th>
+                                                <th>Nombre</th>
+                                                <th>Categoría</th>
+                                                <th>Stock Actual</th>
+                                                <th>Stock Mínimo</th>
+                                                <th>Precio</th>
+                                                <th>Estado</th>
+                                                <th>Acciones</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="productsTableBody">
+                                            <!-- Se llena dinámicamente con JavaScript -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sección de Categorías (Administrador) -->
+                    <div id="categoriesSection" class="section-content d-none">
+                        <div class="card">
+                            <div class="card-header bg-info text-white d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0"><i class="fas fa-tags"></i> Gestión de Categorías</h5>
+                                <button class="btn btn-light btn-sm" onclick="openCategoryModal()">
+                                    <i class="fas fa-plus"></i> Nueva Categoría
+                                </button>
+                            </div>
+                            <div class="card-body">
+                                <div class="row" id="categoriesContainer">
+                                    <!-- Se llena dinámicamente con JavaScript -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sección de Movimientos (Administrador) -->
+                    <div id="movementsSection" class="section-content d-none">
+                        <div class="card">
+                            <div class="card-header bg-warning text-dark">
+                                <h5 class="mb-0"><i class="fas fa-exchange-alt"></i> Historial de Movimientos</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-striped table-hover">
+                                        <thead class="table-dark">
+                                            <tr>
+                                                <th>Fecha</th>
+                                                <th>Usuario</th>
+                                                <th>Tipo</th>
+                                                <th>Producto</th>
+                                                <th>Cantidad</th>
+                                                <th>Stock Anterior</th>
+                                                <th>Stock Actual</th>
+                                                <th>Motivo</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="movementsTableBody">
+                                            <!-- Se llena dinámicamente con JavaScript -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sección de Estadísticas (Administrador) -->
+                    <div id="statisticsSection" class="section-content d-none">
+                        <div class="row mb-4">
+                            <div class="col-md-3">
+                                <div class="card text-center">
+                                    <div class="card-body">
+                                        <h5 class="card-title">Total de Productos</h5>
+                                        <h2 class="text-primary" id="totalProducts">0</h2>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card text-center">
+                                    <div class="card-body">
+                                        <h5 class="card-title">Total de Movimientos</h5>
+                                        <h2 class="text-info" id="totalMovements">0</h2>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card text-center">
+                                    <div class="card-body">
+                                        <h5 class="card-title">Productos sin Stock</h5>
+                                        <h2 class="text-danger" id="productsNoStock">0</h2>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card text-center">
+                                    <div class="card-body">
+                                        <h5 class="card-title">Productos bajo Stock</h5>
+                                        <h2 class="text-warning" id="productsLowStock">0</h2>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header bg-danger text-white">
+                                <h5 class="mb-0"><i class="fas fa-exclamation-triangle"></i> Productos sin Stock</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-striped" id="noStockTable">
+                                        <thead class="table-dark">
+                                            <tr>
+                                                <th>Producto</th>
+                                                <th>Categoría</th>
+                                                <th>Stock</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="noStockBody"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card mt-4">
+                            <div class="card-header bg-warning text-dark">
+                                <h5 class="mb-0"><i class="fas fa-exclamation-circle"></i> Productos con Bajo Stock</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-striped" id="lowStockTable">
+                                        <thead class="table-dark">
+                                            <tr>
+                                                <th>Producto</th>
+                                                <th>Categoría</th>
+                                                <th>Stock Actual</th>
+                                                <th>Stock Mínimo</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="lowStockBody"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sección de Consultar Inventario (Empleado) -->
+                    <div id="inventorySection" class="section-content d-none">
+                        <div class="card">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0"><i class="fas fa-box-open"></i> Consultar Inventario Disponible</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <input type="text" class="form-control" id="searchInventory" placeholder="Buscar producto...">
+                                </div>
+                                <div class="table-responsive">
+                                    <table class="table table-striped table-hover">
+                                        <thead class="table-dark">
+                                            <tr>
+                                                <th>Nombre</th>
+                                                <th>Categoría</th>
+                                                <th>Stock Disponible</th>
+                                                <th>Precio</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="inventoryTableBody">
+                                            <!-- Se llena dinámicamente con JavaScript -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sección de Registrar Entrada (Empleado) -->
+                    <div id="entrySection" class="section-content d-none">
+                        <div class="card">
+                            <div class="card-header bg-success text-white">
+                                <h5 class="mb-0"><i class="fas fa-arrow-down"></i> Registrar Entrada de Productos</h5>
+                            </div>
+                            <div class="card-body">
+                                <form id="entryForm">
+                                    <div class="mb-3">
+                                        <label for="entryProduct" class="form-label">Producto</label>
+                                        <select class="form-select" id="entryProduct" required>
+                                            <option value="">Selecciona un producto</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="entryQuantity" class="form-label">Cantidad</label>
+                                        <input type="number" class="form-control" id="entryQuantity" min="1" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="entryReason" class="form-label">Motivo</label>
+                                        <input type="text" class="form-control" id="entryReason" placeholder="Ej: Compra a proveedor" required>
+                                    </div>
+                                    <button type="submit" class="btn btn-success">
+                                        <i class="fas fa-check"></i> Registrar Entrada
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sección de Registrar Salida (Empleado) -->
+                    <div id="exitSection" class="section-content d-none">
+                        <div class="card">
+                            <div class="card-header bg-danger text-white">
+                                <h5 class="mb-0"><i class="fas fa-arrow-up"></i> Registrar Salida de Productos</h5>
+                            </div>
+                            <div class="card-body">
+                                <form id="exitForm">
+                                    <div class="mb-3">
+                                        <label for="exitProduct" class="form-label">Producto</label>
+                                        <select class="form-select" id="exitProduct" required>
+                                            <option value="">Selecciona un producto</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="exitQuantity" class="form-label">Cantidad</label>
+                                        <input type="number" class="form-control" id="exitQuantity" min="1" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="exitReason" class="form-label">Motivo</label>
+                                        <select class="form-select" id="exitReason" required>
+                                            <option value="">Selecciona un motivo</option>
+                                            <option value="venta">Venta</option>
+                                            <option value="pérdida">Pérdida</option>
+                                            <option value="devolución">Devolución</option>
+                                            <option value="otro">Otro</option>
+                                        </select>
+                                    </div>
+                                    <button type="submit" class="btn btn-danger">
+                                        <i class="fas fa-check"></i> Registrar Salida
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sección de Historial Personal (Empleado) -->
+                    <div id="myMovementsSection" class="section-content d-none">
+                        <div class="card">
+                            <div class="card-header bg-info text-white">
+                                <h5 class="mb-0"><i class="fas fa-history"></i> Mi Historial de Movimientos</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-striped table-hover">
+                                        <thead class="table-dark">
+                                            <tr>
+                                                <th>Fecha</th>
+                                                <th>Tipo</th>
+                                                <th>Producto</th>
+                                                <th>Cantidad</th>
+                                                <th>Motivo</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="myMovementsTableBody">
+                                            <!-- Se llena dinámicamente con JavaScript -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sección de Gestión de Empleados (Administrador) -->
+                    <div id="employeesSection" class="section-content d-none">
+                        <div class="card">
+                            <div class="card-header bg-secondary text-white d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0"><i class="fas fa-users"></i> Gestión de Empleados</h5>
+                                <button class="btn btn-light btn-sm" onclick="openEmployeeModal()">
+                                    <i class="fas fa-plus"></i> Nuevo Empleado
+                                </button>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-striped table-hover">
+                                        <thead class="table-dark">
+                                            <tr>
+                                                <th>Nombre</th>
+                                                <th>Correo Electrónico</th>
+                                                <th>Rol</th>
+                                                <th>Fecha de Registro</th>
+                                                <th>Acciones</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="employeesTableBody">
+                                            <!-- Se llena dinámicamente con JavaScript -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para crear/editar producto -->
+    <div class="modal fade" id="productModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="productModalTitle">Nuevo Producto</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="productForm">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label for="productName" class="form-label">Nombre</label>
+                            <input type="text" class="form-control" id="productName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="productCategory" class="form-label">Categoría</label>
+                            <select class="form-select" id="productCategory" required>
+                                <option value="">Selecciona una categoría</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="productPrice" class="form-label">Precio Unitario</label>
+                            <input type="number" class="form-control" id="productPrice" step="0.01" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="productQuantity" class="form-label">Stock Inicial</label>
+                            <input type="number" class="form-control" id="productQuantity" min="0" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="productMinStock" class="form-label">Stock Mínimo</label>
+                            <input type="number" class="form-control" id="productMinStock" min="0" required>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <input type="hidden" id="productId">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">Guardar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para crear/editar categoría -->
+    <div class="modal fade" id="categoryModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Nueva Categoría</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="categoryForm">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label for="categoryName" class="form-label">Nombre de la Categoría</label>
+                            <input type="text" class="form-control" id="categoryName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="categoryDescription" class="form-label">Descripción</label>
+                            <textarea class="form-control" id="categoryDescription" rows="3"></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <input type="hidden" id="categoryId">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">Guardar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para crear/editar empleado -->
+    <div class="modal fade" id="employeeModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="employeeModalTitle">Nuevo Empleado</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="employeeForm">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label for="employeeName" class="form-label">Nombre Completo</label>
+                            <input type="text" class="form-control" id="employeeName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="employeeEmail" class="form-label">Correo Electrónico</label>
+                            <input type="email" class="form-control" id="employeeEmail" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="employeePassword" class="form-label">Contraseña</label>
+                            <input type="password" class="form-control" id="employeePassword" placeholder="Dejar en blanco para mantener actual">
+                        </div>
+                        <div class="alert alert-info" role="alert">
+                            <i class="fas fa-info-circle"></i> Si dejas la contraseña en blanco al editar, se mantiene la anterior.
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <input type="hidden" id="employeeId">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">Guardar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Scripts de la aplicación -->
+    <script src="utils.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
